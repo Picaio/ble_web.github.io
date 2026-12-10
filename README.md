@@ -11,7 +11,7 @@
 
 🌡️ Temperatura · 🧭 Presión · ⛰️ Altura · 💧 Humedad · 💡 LED con brillo
 
-**[▶️ Abrir la página](https://TU-USUARIO.github.io/TU-REPOSITORIO/)** · **[📺 Ver el video](https://www.youtube.com/@PicaioVideos)**
+**[▶️ Abrir la página](https://picaio.github.io/ble_web.github.io/)** · **[📺 Ver el video](https://www.youtube.com/@PicaioVideos)**
 
 </div>
 
