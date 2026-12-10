@@ -33,7 +33,7 @@
   #btnInstalar{display:none;background:#1d2535;color:var(--text);padding:12px 16px;border:1px solid var(--line)}
   #btnConectar.desconectar{background:transparent;color:var(--red);border:1px solid var(--red)}
   .aviso{background:#2a1a12;border:1px solid #7c4a1e;color:#fcd9b6;padding:12px 14px;border-radius:12px;margin-bottom:16px;display:none;font-size:.92rem}
-  .tarjetas{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:12px}
+  .tarjetas{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:12px}
   .tarjeta,.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px}
   .tarjeta{cursor:pointer;transition:border-color .2s}
   .tarjeta.activa{border-color:var(--c)}
@@ -59,10 +59,9 @@
   .deshabilitado{opacity:.4;pointer-events:none}
   #log{font-family:ui-monospace,Consolas,monospace;font-size:.78rem;color:var(--muted);margin-top:8px;min-height:1.2em}
   @media (max-width:600px){
-    .tarjetas{grid-template-columns:1fr 1fr 1fr;gap:8px}
+    .tarjetas{grid-template-columns:1fr 1fr;gap:8px}
     .tarjeta{padding:12px}
-    .tarjeta .val{font-size:1.35rem}
-    .tarjeta .uni{display:block;margin:2px 0 0}
+    .tarjeta .val{font-size:1.6rem}
   }
 </style>
 </head>
@@ -99,6 +98,10 @@
   <div class="tarjeta" data-var="a" style="--c:var(--pink)">
     <div class="etq">Altura</div>
     <div class="val"><span id="valA">--</span><span class="uni">m</span></div>
+  </div>
+  <div class="tarjeta" data-var="h" style="--c:var(--green)">
+    <div class="etq">Humedad</div>
+    <div class="val"><span id="valH">--</span><span class="uni">%</span></div>
   </div>
 </section>
 
@@ -152,7 +155,7 @@ async function conectar() {
   try {
     estado('Buscando...', 'busy');
     dispositivo = await navigator.bluetooth.requestDevice({
-      filters: [{ services: [SERVICE_UUID] }, { namePrefix: 'ESP32-BMP' }],
+      filters: [{ services: [SERVICE_UUID] }, { namePrefix: 'ESP32-BME' }],
       optionalServices: [SERVICE_UUID]
     });
     dispositivo.addEventListener('gattserverdisconnected', alDesconectar);
@@ -196,21 +199,22 @@ function estado(texto, clase) {
 
 function log(texto) { $('log').textContent = texto; }
 
-// ---------- Recibir datos: "temp,presion,altura" ----------
-const historial = { t: [], p: [], a: [] };
+// ---------- Recibir datos: "temp,presion,altura,humedad" ----------
+const historial = { t: [], p: [], a: [], h: [] };
 const MAX_PUNTOS = 150;
 
 function alRecibir(evento) {
   const texto = decoder.decode(evento.target.value);
 
-  if (texto === 'ERR') { log('El ESP32 no detecta el BMP280: revisa conexiones'); return; }
+  if (texto === 'ERR') { log('El ESP32 no detecta el BME280: revisa conexiones'); return; }
 
-  const [t, p, a] = texto.split(',').map(Number);
+  const [t, p, a, h] = texto.split(',').map(Number);
   $('valT').textContent = t.toFixed(1);
   $('valP').textContent = p.toFixed(1);
   $('valA').textContent = a.toFixed(2);
+  $('valH').textContent = h.toFixed(1);
 
-  agregar('t', t); agregar('p', p); agregar('a', a);
+  agregar('t', t); agregar('p', p); agregar('a', a); agregar('h', h);
   dibujar();
 }
 
@@ -263,7 +267,8 @@ $('btnCero').addEventListener('click', () => {
 const VARIABLES = {
   t: { titulo: 'Temperatura en tiempo real', color: '#fbbf24', minRango: 0.5, dec: 1 },
   p: { titulo: 'Presión en tiempo real',     color: '#22d3ee', minRango: 0.3, dec: 1 },
-  a: { titulo: 'Altura en tiempo real',      color: '#f472b6', minRango: 0.6, dec: 2 }
+  a: { titulo: 'Altura en tiempo real',      color: '#f472b6', minRango: 0.6, dec: 2 },
+  h: { titulo: 'Humedad en tiempo real',     color: '#34d399', minRango: 2,   dec: 1 }
 };
 let actual = 't';
 

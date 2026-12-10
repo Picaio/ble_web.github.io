@@ -1,6 +1,6 @@
 // Service worker: guarda la página para que funcione sin internet.
 // Si cambias algún archivo, sube el número de versión.
-const CACHE = 'esp32-ble-v1';
+const CACHE = 'esp32-ble-v2';
 
 const ARCHIVOS = [
   './',
